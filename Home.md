@@ -129,6 +129,10 @@ VCard vCard = VCardBuilder
     .AnniversaryViews.Add(2006, 7, 14)
     .VCard;
 ```
+
+## Parsing and serializing VCF files using the Vcf class
+The `Vcf` class is a static class that contains a lot of methods for serializing and parsing `VCard` objects to or from VCF files.
+
 ## Extension methods
 The namespace `FolkerKinzel.VCards.Extensions` contains several extension methods that makes working with VCard objects 
 more efficient and less error prone. It's recommended to publish this namespace when working with this
@@ -144,9 +148,6 @@ encapsulate most of the necessary null checking and Linq operations that are nee
 properties, or to store something there.
 - Some operations work with collections of VCard objects (e.g., saving several VCard objects together in a common VCF file). 
 Extension methods allow these operations to be performed directly on these collections.
-
-## Parsing and serializing VCF files using the Vcf class
-The `Vcf` class is a static class that contains a lot of methods for serializing and parsing `VCard` objects to or from VCF files.
 
 ## The vCard 4.0 data synchronization mechanism
 With the vCard 4.0 standard a data synchronization mechanism using PID parameters and CLIENTPIDMAP
