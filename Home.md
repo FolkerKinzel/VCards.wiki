@@ -61,8 +61,8 @@ Use Linq and the built-in [extension methods](#extension-methods) when querying 
 
 ## Efficient building and editing of VCard instances using VCardBuilder
 The VCard data model consists of numerous classes. Fortunately, you only 
-need one to create and edit VCard instances: VCardBuilder provides a 
-fluent API that handles all the complicated operations in the background.
+need one to create and edit VCard instances: `VCardBuilder` provides a 
+fluent API, which handles all the complicated operations in the background.
 
 [Learn more](https://github.com/FolkerKinzel/VCards/wiki/The-VCardBuilder-class) about this important class.
 
