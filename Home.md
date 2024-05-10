@@ -64,7 +64,7 @@ The VCard data model consists of numerous classes. Fortunately, you only
 need one to create and edit VCard instances: VCardBuilder provides a 
 fluent API that handles all the complicated operations in the background.
 
-[Learn more](https://github.com/FolkerKinzel/VCards/wiki/Efficient-building-and-editing-of-VCard-instances-using-VCardBuilder) about this important class.
+[Learn more](https://github.com/FolkerKinzel/VCards/wiki/The-VCardBuilder-class) about this important class.
 
 ## Parsing and serializing VCF files using the Vcf class
 The `Vcf` class is a static class that contains a lot of methods for serializing and parsing `VCard` objects to or from VCF files.
