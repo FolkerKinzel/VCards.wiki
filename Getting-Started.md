@@ -7,7 +7,7 @@ Read here:
 - [Efficient building and editing of VCard objects using VCardBuilder](#efficient-building-and-editing-of-vcard-objects-using-vcardbuilder)
 - [Extension methods](#extension-methods)
 - [Parsing and serializing VCF files using the Vcf class](#parsing-and-serializing-vcf-files-using-the-vcf-class)
-- [The vCard 4.0 data synchronization mechanism](#the-vcard-4.0-data-synchronization-mechanism)
+- [The vCard 4.0 data synchronization mechanism](#the-vcard-40-data-synchronization-mechanism)
 - [Handling of incompliant data](#handling-of-incompliant-data)
 - [Reading the project reference](#reading-the-project-reference)
 - [Documents of the vCard standard](#documents-of-the-vcard-standard)
