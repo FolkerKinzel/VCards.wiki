@@ -167,7 +167,7 @@ With the vCard 4.0 standard a data synchronization mechanism using PID parameter
 properties has been introduced. For this to work fully automatically, only two lines of code are 
 required.
 
-[Learn more](DataSynchronization.md)
+[Learn more](https://github.com/FolkerKinzel/VCards/src/Examples/DataSynchronization.md)
 
 ## Handling of incompliant data
 Parse errors, caused by not well-formed VCF files, are silently ignored by the library: It reads as much as it can from such files.
