@@ -57,6 +57,8 @@ A special feature are properties whose name ends with "Views": These are propert
             
 Most classes derived from `VCardProperty` implement `IEnumerable<T>` in order to be assignable to collection properties without having to be wrapped in an Array or List.
 
+Use Linq and the built-in [extension methods](#extension-methods) when querying the data.
+
 ## Efficient building and editing of VCard objects using VCardBuilder
 The `VCardBuilder` class provides a fluent API for building and editing VCard objects.
 
