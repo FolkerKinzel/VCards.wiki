@@ -36,7 +36,7 @@ Vcf.Save(vCard,
 ```
 (Alternatively call `VCard.Sync.SetPropertyIDs()` manually on the VCard instance.)
 
-See a [complete example](VCardExample.cs).
+See a [complete example](https://github.com/FolkerKinzel/VCards/blob/master/src/Examples/VCardExample.cs).
 
 ## How can I remove PIDs and CLIENTPIDMAPs from a vCard 4.0?
 Call `VCard.Sync.Reset()` on the VCard instance. This is is especially useful after a synchronization
