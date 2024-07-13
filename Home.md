@@ -1,4 +1,5 @@
 # Getting Started
+(This is a quick guide to get you started. You can find detailed information in the [project reference](https://folkerkinzel.github.io/VCards/reference/).)
 ## Simple example
 ```csharp
 public static void WritingAndReadingVCard(string filePath)
