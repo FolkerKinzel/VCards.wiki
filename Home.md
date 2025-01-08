@@ -1,34 +1,48 @@
 # Getting Started
-(This is a quick guide to get you started. You can find detailed information in the [project reference](https://folkerkinzel.github.io/VCards/reference/).)
+Read here:
+- [The usage of the namespaces](#the-usage-of-the-namespaces)
+- [The data model](#the-data-model)
+  - [The VCard class](#the-vcard-class)
+  - [The VCardProperty class](#the-vcardproperty-class)
+  - [Naming conventions](#naming-conventions)
+- [Efficient building and editing of VCard instances using Fluent APIs](#efficient-building-and-editing-of-vcard-instances-using-fluent-apis)
+- [Parsing and serializing VCF files using the Vcf class](#parsing-and-serializing-vcf-files-using-the-vcf-class)
+- [Extension methods](#extension-methods)
+- [The vCard 4.0 data synchronization mechanism](#the-vcard-40-data-synchronization)
+- [Handling of incompliant data](#handling-of-incompliant-data)
+- [Reading the project reference](#reading-the-project-reference)
+- [Documents of the vCard standard](#documents-of-the-vcard-standard)
+
 ## Simple example
 ```csharp
 public static void WritingAndReadingVCard(string filePath)
 {
     VCard vCard = VCardBuilder
-            .Create()
-            .NameViews.Add(NameBuilder
-                .Create()
-                .AddGivenName("Susi")
-                .AddFamilyName("Sonntag")
-                          )
-            .NameViews.ToDisplayNames(NameFormatter.Default)
-            .GenderViews.Add(Sex.Female)
-            .Phones.Add("+49-321-1234567",
-                         parameters: p =>  p.PhoneType = Tel.Cell
-                       )
-            .EMails.Add("susi@contoso.com")
-            .EMails.Add("susi@home.de")
-            .EMails.SetPreferences()
-            .BirthDayViews.Add(1984, 3, 28)
-            .VCard;
+      .Create()
+      .NameViews.Add(NameBuilder
+          .Create()
+          .AddGiven("Susi")
+          .AddSurname("Sonntag")
+          .Build()
+                    )
+      .NameViews.ToDisplayNames(NameFormatter.Default)
+      .GenderViews.Add(Sex.Female)
+      .Phones.Add("+49-321-1234567",
+                   parameters: p => p.PhoneType = Tel.Cell
+                 )
+      .EMails.Add("susi@contoso.com")
+      .EMails.Add("susi@home.de")
+      .EMails.SetPreferences()
+      .BirthDayViews.Add(1984, 3, 28)
+      .VCard;
 
     // Save vCard as vCard 3.0:
     // (You don't need to specify the version: Version 3.0 is the default.)
     Vcf.Save(vCard, filePath);
 
-    // Load the VCF file. (The result is IList<VCard> because a VCF file may contain
+    // Load the VCF file. (The result is IReadOnlyList<VCard> because a VCF file may contain
     // many vCards.):
-    IList<VCard> vCards = Vcf.Load(filePath);
+    IReadOnlyList<VCard> vCards = Vcf.Load(filePath);
     vCard = vCards[0];
 
     // Use Linq and/or extension methods to query the data:
@@ -39,8 +53,8 @@ The VCF file the method creates is:
 ```
 BEGIN:VCARD
 VERSION:3.0
-REV:2024-10-12T14:10:09Z
-UID:27d7b637-b806-430a-a345-d6604406fec8
+REV:2025-01-08T22:33:17Z
+UID:0194480c-f808-7751-8415-050b56089698
 FN:Susi Sonntag
 N:Sonntag;Susi;;;
 X-GENDER:Female
@@ -50,24 +64,31 @@ EMAIL;TYPE=INTERNET,PREF:susi@contoso.com
 EMAIL;TYPE=INTERNET:susi@home.de
 END:VCARD
 ```
+
 ## The usage of the namespaces
 ```csharp
-// Publish this namespace - it contains the VCard class,
-// the VCardBuilder class, and the VCF class:
+// Publish this namespace - it contains commonly used classes such as
+// the VCard class, the VCardBuilder class, the NameBuilder class, and the
+// AddressBuilder class:
 using FolkerKinzel.VCards;
 
-// It's recommended to publish also this namespace -
+// It's recommended to publish this namespace too -
 // it contains useful extension methods:
 using FolkerKinzel.VCards.Extensions;
 
 // This namespace contains often used enums. Decide
 // yourself whether to publish this namespace or to use
-// a namespace alias.
+// a namespace alias:
 using FolkerKinzel.VCards.Enums;
 
-// Since VCardBuilder exists, the model classes normally
-// don't need to be instantiated in own code:
-// using FolkerKinzel.VCards.Models;
+// This namespace contains the model classes such as GeoCoordinate or
+// TimeZoneID:
+using FolkerKinzel.VCards.Models;
+
+// Contains the implementations of VCardProperty. If you use VCardBuilder to
+// create and manipulate VCard objects, you usually do not need to publish this
+// namespace:
+//using FolkerKinzel.VCards.Models.Properties;
 ```
 
 ## The data model
@@ -77,7 +98,8 @@ The data model used by this library is aligned to the vCard 4.0 standard (RFC 63
 A VCF file consists of one or more vCards. The content of a vCard is represented by the `VCard` class.
 
 ### The VCardProperty class
-A vCard consists of several "properties". Accordingly the data model of the `VCard` class is built on classes that are derived from `VCardProperty`.
+A vCard consists of several "properties". Accordingly the data model of the `VCard` class is built on 
+classes that are derived from the abstract `VCardProperty` class.
 
 `VCardProperty` exposes the following members:
 ```csharp
@@ -87,7 +109,7 @@ public abstract class VCardProperty
 
     public ParameterSection Parameters { get; }
 
-    public virtual object? Value { get; protected set; }
+    public virtual object Value { get; protected set; }
 }
 ```
 This reflects the structure of a data row in a VCF file:
@@ -99,7 +121,8 @@ In this example corresponds
 - `TEL;TYPE=home,voice;VALUE=uri` to VCardProperty.Parameters and
 - `tel:+49-123-4567` to VCardProperty.Value.
             
-(Classes derived from `VCardProperty` hide the generic implementation of `VCardProperty.Value` in order to return derived classes instead of `System.Object?`.)
+(Classes derived from `VCardProperty` hide the generic implementation of `VCardProperty.Value` in order 
+to return derived classes instead of `System.Object`.)
 
 ### Naming conventions
 Most properties of the `VCard` class are collections. It has to do with that many properties are allowed to have more than one instance per vCard (e.g. phone numbers, e-mail addresses). Such properties are named in Plural.
@@ -110,12 +133,13 @@ Most classes derived from `VCardProperty` implement `IEnumerable<T>` in order to
 
 Use Linq and the built-in [extension methods](#extension-methods) when querying the data.
 
-## Efficient building and editing of VCard instances using VCardBuilder
-The VCard data model consists of numerous classes. Fortunately, you only 
-need one to create and edit VCard instances: `VCardBuilder` provides a 
-fluent API, which handles all the complicated operations in the background.
+## Efficient building and editing of VCard instances using Fluent APIs
+The VCard data model consists of numerous classes. Some of them encapsulate a lot of properties. 
 
-[Learn more](https://github.com/FolkerKinzel/VCards/wiki/The-VCardBuilder-class) about this important class.
+Fortunately, there are Fluent APIs like `VCardBuilder`, `AddressBuilder` and `NameBuilder` that handle 
+all the complicated operations in the background.
+
+[Learn more](https://github.com/FolkerKinzel/VCards/wiki/The-VCardBuilder-class) about these Fluent APIs.
 
 ## Parsing and serializing VCF files using the Vcf class
 The `Vcf` class is a static class that contains a lot of methods for serializing and parsing `VCard` objects to or from VCF files.
@@ -148,7 +172,7 @@ Parse errors, caused by not well-formed VCF files, are silently ignored by the l
 
 When converting from a higher vCard standard to a lower one, not all data is compliant. To minimize 
 data loss, the library tries to preserve incompliant data using well-known x-name properties. 
-The usage of such x-name properties can be controlled with the `Opts` enum.
+The usage of such x-name properties can be controlled with the `VcfOpts` enum.
 
 ## Reading the project reference
 At the [GitHub Releases page](https://github.com/FolkerKinzel/VCards/releases) there is a detailed project reference to each version of the Nuget package as CHM file in the Assets. On some systems the content of this CHM file is blocked. Before opening the file right click on the file icon, select Properties, and check the "Allow" checkbox - if it is present - in the lower right corner of the General tab in the Properties dialog.
@@ -170,9 +194,8 @@ Extensions of the standard describe, e.g., the following documents:
 - [RFC 9555: JSContact: Converting from and to vCard](https://datatracker.ietf.org/doc/html/rfc9555)
 - [RFC 9554: vCard Format Extensions for JSContact](https://datatracker.ietf.org/doc/html/rfc9554)
 - [RFC 8605: vCard Format Extensions: ICANN Extensions for the Registration Data Access Protocol (RDAP)](https://datatracker.ietf.org/doc/html/rfc8605)
-- [RFC 6868: Parameter Value Encoding in iCalendar and vCard](https://datatracker.ietf.org/doc/html/rfc6868)
-- [RFC 6715: vCard Format Extensions: Representing vCard Extensions Defined by the Open Mobile Alliance (OMA) Converged Address Book (CAB) Group](https://tools.ietf.org/html/rfc6715)
 - [RFC 6474: vCard Format Extensions: Place of Birth, Place and Date of Death](https://tools.ietf.org/html/rfc6474)
+- [RFC 6715: vCard Format Extensions: Representing vCard Extensions Defined by the Open Mobile Alliance (OMA) Converged Address Book (CAB) Group](https://tools.ietf.org/html/rfc6715)
 - [RFC 6473: vCard KIND: application](https://tools.ietf.org/html/rfc6473)
 - [RFC 4770: vCard Extensions for Instant Messaging (IM)](https://tools.ietf.org/html/rfc4770)
 - [RFC 2739: Calendar Attributes for vCard and LDAP](https://tools.ietf.org/html/rfc2739)
